@@ -342,3 +342,5 @@ ASALocalRun/
 # BeatPulse healthcheck temp database
 healthchecksdb
 .ionide
+# real tabs, audio and build output for local testing
+tests/Rocksmith2014.Tabs.Tests/Real/
