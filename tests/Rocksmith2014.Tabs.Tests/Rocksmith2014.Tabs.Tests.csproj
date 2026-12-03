@@ -27,7 +27,7 @@
     <ProjectReference Include="..\..\src\Rocksmith2014.Tabs\Rocksmith2014.Tabs.csproj" />
   </ItemGroup>
   <ItemGroup>
-    <None Update="*.gp5">
+    <None Update="*.gp5;Real\**\*.gp5;Real\**\*.gp">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
   </ItemGroup>

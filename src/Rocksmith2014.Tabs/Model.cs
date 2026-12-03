@@ -47,10 +47,13 @@ public sealed class Note
     public bool LetRing;
     public bool PalmMute;
     public bool Staccato;
+    public bool Tapped;
     public bool Vibrato;
     public SlideKind Slides;
     public HarmonicKind Harmonic;
     public BendPoint[] Bend;
+
+    public Note Clone() => (Note)MemberwiseClone();
 }
 
 public sealed class Beat
