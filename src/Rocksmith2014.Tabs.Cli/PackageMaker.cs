@@ -169,7 +169,7 @@ internal static class PackageMaker
             var id = Guid.NewGuid();
             var priority = mains.Add(name) ? ArrangementPriority.Main : ArrangementPriority.Alternative;
             return Arrangement.NewInstrumental(new Instrumental(
-                ArrangementId.NewArrangementId(id), b.XmlPath, name, route, priority, 1.3, false, b.Tuning, 440.0,
+                ArrangementId.NewArrangementId(id), b.XmlPath, name, route, priority, settings.ScrollSpeed, false, b.Tuning, 440.0,
                 b.Tone.Key, FSharpList<string>.Empty, null, null, RandomGenerator.next(), id));
         }).ToList();
 

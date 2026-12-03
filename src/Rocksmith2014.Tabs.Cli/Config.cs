@@ -22,6 +22,7 @@ internal sealed class Settings
     public string Author { get; set; }
     public string Ffmpeg { get; set; }
     public string WwiseConsole { get; set; }
+    public double ScrollSpeed { get; set; } = 1.3;
 
     public static string Directory => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Rocksmith2014.Tabs");
     private static string File => Path.Combine(Directory, "settings.json");
