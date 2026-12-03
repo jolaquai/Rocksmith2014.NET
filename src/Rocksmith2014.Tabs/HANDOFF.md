@@ -3,6 +3,8 @@
 Goal: guitar tab (Guitar Pro) + full-mix audio -> Rocksmith 2014 CDLC, with automatic tab/audio sync.
 Same in-memory pipeline also emits a Clone Hero/YARG `.chart` containing tempo map + sections only (no notes).
 
+Context from the owner: this repo is a fork of the F#-only upstream and is meant as an all-inclusive toolbox, so new code is C#. Input is almost always a full mix. Wanted importers: GP5 through GP8 (TuxGuitar if cheap). CH/YARG output is `.chart`, tempo map + sections only (charting notes is out of scope). A manual-correction UI is wanted eventually; the first pass is UI-less (confidence report + overrides file), but keep the aligner output UI-friendly (per-bar confidence and knots).
+
 ## State (pass 1 done)
 
 Project `src/Rocksmith2014.Tabs` (C#, net11.0, Nullable disabled, preview LangVersion, unsafe allowed), tests in `tests/Rocksmith2014.Tabs.Tests`.
