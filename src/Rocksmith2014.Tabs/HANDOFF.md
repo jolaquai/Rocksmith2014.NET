@@ -26,7 +26,9 @@ Tests (5) pass: parse structure (5.00 and 5.10), repeat unrolling, written time 
 - No segno/coda/D.C./D.S. handling in `Playback.Unroll`. Gradual tempo changes (mix-table durations) are treated as instant.
 - Tempo events in repeated sections use the measure's own written start tempo.
 - `.chart` BPM is integer milli-BPM, so long constant-tempo stretches accumulate sub-ms error. If a fitted map needs more precision, emit extra B events.
-- Lead-in bar vs `Offset =` in `.chart`: I used a lead-in bar because I wasn't sure of the sign convention of `Offset` across CH/YARG. Check in YARG and switch if preferred.
+- Lead-in bar vs `Offset =` in `.chart`: keeping the lead-in bar. `Offset` is seconds, positive = chart starts later in the audio (format docs; YARG maps it to `delay_seconds`), but a nonzero `song.ini` `delay` overrides it. A very short lead (a few ms) yields an absurd lead-in BPM.
+- YARG.Core's scanner rejects a `.chart` without any playable note (`ScanResult.NoNotes`), so the tempo/sections-only chart does not show up in the library as is. Not tried in the apps.
+- Alternative endings spanning several bars or several closing endings are unverified in `Playback.Unroll`.
 - `Rocksmith2014.Tabs` targets net11.0; `Rocksmith2014.All` and the other projects target net10.0, so All cannot reference it as is. Decide: retarget Tabs to net10.0, or bump the others.
 
 ## Windows setup

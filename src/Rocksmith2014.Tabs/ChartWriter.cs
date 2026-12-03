@@ -9,7 +9,10 @@ public sealed class ChartMeta
     public string Name, Artist, Album, Charter = "Rocksmith2014.NET", MusicStream = "song.ogg";
 }
 
-/// <summary>Writes a Clone Hero / YARG .chart file containing only metadata, SyncTrack and section events.</summary>
+/// <summary>
+/// Writes a Clone Hero / YARG .chart file containing metadata, SyncTrack, section events and a single open note
+/// where the music starts (songs without any note are not listed by the games).
+/// </summary>
 public static class ChartWriter
 {
     private const int Resolution = 192;
@@ -71,7 +74,22 @@ public static class ChartWriter
             sb.Append("  ").Append(((bar.PlayStart / TicksPerChartTick) + shift).ToString(ci)).Append(" = E \"section ").Append(m.Replace('"', '\'')).Append("\"\n");
         }
         sb.Append("}\n");
+        foreach (var bar in bars)
+        {
+            if (!HasNotes(score, bar.Measure)) continue;
+            sb.Append("[ExpertSingle]\n{\n  ").Append(((bar.PlayStart / TicksPerChartTick) + shift).ToString(ci)).Append(" = N 7 0\n}\n");
+            break;
+        }
         return sb.ToString();
+    }
+
+    private static bool HasNotes(Score score, int measure)
+    {
+        foreach (var track in score.Tracks)
+            foreach (var voice in track.Measures[measure].Voices)
+                foreach (var beat in voice.Beats)
+                    if (beat.Notes.Count > 0) return true;
+        return false;
     }
 
     private static long Bpm1000(double bpm) => (long)Math.Round(bpm * 1000.0);

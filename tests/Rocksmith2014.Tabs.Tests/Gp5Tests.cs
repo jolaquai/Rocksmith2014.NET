@@ -75,6 +75,7 @@ public class Gp5Tests
         chart.Should().Contain("  0 = E \"section Intro\"");
         chart.Should().Contain("  2304 = E \"section Intro\"");
         chart.Should().Contain("  5184 = E \"section Outro\"");
+        chart.Should().EndWith("[ExpertSingle]\n{\n  0 = N 7 0\n}\n");
     }
 
     [Fact]
