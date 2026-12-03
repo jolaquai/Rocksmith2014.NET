@@ -18,10 +18,15 @@ public static class Gp5Reader
 
     public static Score ReadFile(string path) => Read(System.IO.File.ReadAllBytes(path));
 
+    private const int FretsPerTrack = 2 * 8;
+    // 9 * 7 * 11 * 13: keeps every GP tuplet exact while accumulating beat positions
+    private const long Fine = 9009;
+
     private ref struct Cur
     {
         private readonly ReadOnlySpan<byte> _d;
         public int Pos;
+        public readonly int Length => _d.Length;
         public Cur(ReadOnlySpan<byte> d) { _d = d; Pos = 0; }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -113,6 +118,9 @@ public static class Gp5Reader
         for (int i = 0; i < trackCount; i++) score.Tracks.Add(ReadTrack(ref r, i == 0, v50));
         r.Skip(v50 ? 2 : 1);
         ReadMeasures(ref r, score, v50);
+        // the last line break byte is optional
+        if (r.Pos < r.Length - 1 || r.Pos > r.Length + 1)
+            score.Warnings.Add($"Parser ended at byte {r.Pos} of {r.Length}; the file is likely misread.");
 
         // tempo events arrive measure-major, track-minor: order by tick, equal ticks -> last one wins
         var ev = score.Tempos;
@@ -166,7 +174,8 @@ public static class Gp5Reader
             if (i < strings) t.Tuning[i] = v;
         }
         r.I32(); // port
-        r.I32(); r.I32(); // channel, effect channel
+        if (r.I32() == 10) t.IsPercussion = true; // 1-based channel
+        r.I32(); // effect channel
         r.I32(); // fret count
         t.Capo = r.I32();
         r.Skip(4); // color
@@ -184,35 +193,39 @@ public static class Gp5Reader
 
     private static void ReadMeasures(ref Cur r, Score score, bool v50)
     {
-        // last fret per [voice, string] for tied notes
-        Span<byte> lastFret = stackalloc byte[2 * 8];
+        // last fret per [track, voice, string] for tied notes
+        int fretCount = score.Tracks.Count * FretsPerTrack;
+        Span<byte> lastFrets = fretCount <= 2048 ? stackalloc byte[fretCount] : new byte[fretCount];
+        lastFrets.Clear();
         for (int mi = 0; mi < score.Measures.Count; mi++)
         {
             var header = score.Measures[mi];
             for (int ti = 0; ti < score.Tracks.Count; ti++)
             {
                 var track = score.Tracks[ti];
+                var lastFret = lastFrets.Slice(ti * FretsPerTrack, FretsPerTrack);
                 var md = new MeasureData();
                 track.Measures.Add(md);
                 for (int vi = 0; vi < 2; vi++)
                 {
                     var voice = md.Voices[vi];
                     int beats = r.I32();
-                    int start = 0;
+                    long pos = 0;
                     for (int b = 0; b < beats; b++)
-                        start += ReadBeat(ref r, score, track, voice, vi, header, start, v50, lastFret);
+                        pos += ReadBeat(ref r, score, track, voice, vi, header, pos, v50, lastFret);
                 }
                 r.Skip(1); // line break
             }
         }
     }
 
-    private static int ReadBeat(ref Cur r, Score score, Track track, Voice voice, int vi, MeasureHeader header, int start, bool v50, scoped Span<byte> lastFret)
+    /// <summary>Reads one beat and returns its length in 1/<see cref="Fine"/> ticks.</summary>
+    private static long ReadBeat(ref Cur r, Score score, Track track, Voice voice, int vi, MeasureHeader header, long pos, bool v50, scoped Span<byte> lastFret)
     {
         int flags = r.U8();
         int status = 1;
         if ((flags & 64) != 0) status = r.U8();
-        int dur = Ppq.Whole >> (r.I8() + 2);
+        long dur = (Ppq.Whole >> (r.I8() + 2)) * Fine;
         if ((flags & 1) != 0) dur = dur * 3 / 2;
         if ((flags & 32) != 0)
         {
@@ -221,7 +234,8 @@ public static class Gp5Reader
             if (times != 0) dur = dur * times / enters;
         }
 
-        var beat = new Beat { Start = start, Duration = dur, IsRest = status == 2 };
+        int start = (int)(pos / Fine);
+        var beat = new Beat { Start = start, Duration = (int)((pos + dur) / Fine) - start, IsRest = status == 2 };
         if ((flags & 2) != 0) beat.ChordName = ReadChord(ref r);
         if ((flags & 4) != 0) beat.Text = r.IntByteSizeString();
         if ((flags & 8) != 0) ReadBeatEffects(ref r);

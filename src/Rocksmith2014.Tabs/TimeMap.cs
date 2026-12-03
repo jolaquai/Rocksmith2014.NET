@@ -25,7 +25,12 @@ public static class Playback
             if (h.RepeatAlternative != 0 && (h.RepeatAlternative & (1 << (pass - 1))) == 0) { i++; continue; }
             res.Add(new PlayedBar(i, h.Start, playTick, h.Length));
             playTick += h.Length;
-            if (h.RepeatClose > 0 && pass <= h.RepeatClose) { pass++; i = repeatStart; jumped = true; continue; }
+            if (h.RepeatClose > 0)
+            {
+                if (pass <= h.RepeatClose) { pass++; i = repeatStart; jumped = true; continue; }
+                // a later close without its own open repeats from here
+                if (h.RepeatAlternative == 0) { repeatStart = i + 1; pass = 1; }
+            }
             i++;
         }
         return res.ToArray();

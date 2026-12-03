@@ -76,4 +76,17 @@ public class Gp5Tests
         chart.Should().Contain("  2304 = E \"section Intro\"");
         chart.Should().Contain("  5184 = E \"section Outro\"");
     }
+
+    [Fact]
+    public void MultiTrackTiesTupletsAndEffects()
+    {
+        var s = Load("fxmulti.gp5");
+        s.Warnings.Should().BeEmpty();
+        s.Tracks.Select(t => t.IsPercussion).Should().Equal(false, false, true);
+        s.Tracks.Select(t => (int)t.Measures[1].Voices[0].Beats[0].Notes[0].Fret).Should().Equal(5, 6, 7);
+        s.Tracks.Should().OnlyContain(t => t.Measures[2].Voices[0].Beats.Sum(b => b.Duration) == 3840);
+        s.Tempos.Should().HaveCount(2);
+        // two closes without an open: the second repeats only what follows the first
+        Playback.Unroll(s).Select(b => b.Measure).Should().Equal(0, 1, 0, 1, 2, 2);
+    }
 }
