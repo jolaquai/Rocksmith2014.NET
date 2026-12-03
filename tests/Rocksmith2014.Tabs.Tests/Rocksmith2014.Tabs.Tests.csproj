@@ -25,6 +25,8 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\src\Rocksmith2014.Tabs\Rocksmith2014.Tabs.csproj" />
+    <ProjectReference Include="..\..\src\Rocksmith2014.DD\Rocksmith2014.DD.fsproj" />
+    <ProjectReference Include="..\..\src\Rocksmith2014.XML.Processing\Rocksmith2014.XML.Processing.fsproj" />
   </ItemGroup>
   <ItemGroup>
     <None Update="*.gp5;Real\**\*.gp5;Real\**\*.gp">
